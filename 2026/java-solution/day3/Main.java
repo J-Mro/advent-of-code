@@ -1,57 +1,59 @@
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.util.Scanner;
+import java.util.List;
 import java.util.ArrayList;
 
 public class Main {
 
-    static Array<String> createGrid(String fileName){
-        // if find hash, count no. of . before reaching the next one
-        // if no hash, or no proceeding hash, continue
-        // then, at each i the hash was found, count number of . at that position for each row
-        // if the no. . down === no . across && the next line has a # in BOTH positions, you have a square
-        // do this every time you find a hash
+    static List<String> createGrid(String fileName){
         File fileObj = new File(fileName);
-        ArrayList<String> grid = new ArrayList<String>;
+        List<String> grid = new ArrayList<>();
         try (Scanner input = new Scanner(fileObj)) {
             while (input.hasNextLine()) {
-                Array<String> line = instructions.nextLine();
+                String line = input.nextLine();
                 grid.add(line);
             }
-            System.out.println(grid);
-        } catch (err) {
+        } catch (FileNotFoundException err) {
             System.out.println("An error occured.");
             err.printStackTrace();
         }
+        return grid;
     }
 
-    static int countSquares(Array<String> grid) {
-        for (int i = 0; i < grid.length; i++){
-            // array of hash positions that could be top left corners
-            ArrayList<int> leftCornerPositions = new ArrayList<int>;
-            for (int j = 0; j < grid[i].length; j++) {
+    static int countSquares(List<String> grid) {
+        int numSquares = 0;
+        for (int i = 0; i < grid.size(); i++) {
+            for (int j = 0; j < grid.get(i).length(); j++) {
                 // check if there is a top-left corner of a square
                 // check for every row if there is a hash along that line
                 // for each case, determine the distance between hashes
-                if (grid[i].charAt(j) == '#' && j != grid[i].length - 1) {
-                    for (int k = j + 1; k < grid[i].length; k++){
+                if (grid.get(i).charAt(j) == '#' && j != grid.get(i).length() - 1) {
+                    for (int k = j + 1; k < grid.get(i).length(); k++){
                         int distance = 0;
-                        if (grid[i].charAt(k) == '#') {
-                            ditance += k - j;
+                        if (grid.get(i).charAt(k) == '#') {
+                            distance += k - j;
+                            int nextExpectedCorner = i + distance;
+                            if (nextExpectedCorner >= grid.size()) {
+                                continue;
+                            }
+                            if (grid.get(nextExpectedCorner).charAt(j) == '#' && grid.get(nextExpectedCorner).charAt(k) == '#') {
+                                numSquares++;
+                            }
                         }
+                        distance = 0;
                     }
-
-                }
-                for (int k = 0; k < leftCornerPositions.length; k++) {
-
                 }
             }
         }
+        return numSquares;
     }
 
     public static void main(){
-
-        return;
+        String file = "input.txt";
+        List<String> grid = createGrid(file);
+        int numSquares = countSquares(grid);
+        System.out.println(numSquares);
     }
 
 }
